@@ -1,0 +1,9 @@
+[project]
+name = "ai-agent-training"
+version = "0.1.0"
+description = "Exercises for practicing the explore → plan → implement → verify workflow with coding agents"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["exercises"]
