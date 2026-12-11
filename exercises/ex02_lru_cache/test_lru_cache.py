@@ -97,3 +97,42 @@ def test_many_operations_stay_consistent():
     assert cache.keys() == list(range(999, 899, -1))
     assert cache.get(950) == 950 * 950
     assert cache.get(10) is None
+
+
+def test_none_value_is_distinguished_from_missing():
+    cache = LRUCache(2)
+    cache.put("a", None)
+    assert "a" in cache
+    assert cache.get("a", "missing") is None
+    assert cache.get("b", "missing") == "missing"
+
+
+def test_tuple_keys():
+    cache = LRUCache(2)
+    cache.put((1, 2), "x")
+    cache.put((3, 4), "y")
+    cache.get((1, 2))
+    cache.put((5, 6), "z")  # (3, 4) ถูกใช้นานที่สุด
+    assert cache.keys() == [(5, 6), (1, 2)]
+
+
+def test_get_missing_does_not_change_order():
+    cache = LRUCache(2)
+    cache.put("a", 1)
+    cache.put("b", 2)
+    cache.get("x")
+    assert cache.keys() == ["b", "a"]
+
+
+def test_repeated_update_does_not_grow_list():
+    cache = LRUCache(2)
+    for i in range(5):
+        cache.put("a", i)
+    assert cache.keys() == ["a"]
+    assert len(cache) == 1
+
+
+@pytest.mark.parametrize("bad", [1.5, "2", None, True])
+def test_invalid_capacity_type(bad):
+    with pytest.raises(ValueError):
+        LRUCache(bad)
